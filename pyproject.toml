@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "magi2-preview-distill"
+version = "0.2.0"
+description = "8-NFE No-CFG step distillation and zero-overhead LoRA in-place merge tooling for SandAI-org/MAGI-2-preview"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+runtime = [
+    "torch>=2.5.0",
+    "numpy>=1.26.0",
+    "einops>=0.7.0",
+    "imageio>=2.34.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["magi2_distill*"]

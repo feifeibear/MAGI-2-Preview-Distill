@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.pt
+*.safetensors
+*.mp4
+.pytest_cache/
+dist/
+build/
+*.egg-info/
+._*
+.DS_Store

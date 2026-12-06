@@ -1,0 +1,13 @@
+MAGI-2-Preview-Distill
+Copyright 2026 MAGI-2-Preview-Distill Contributors
+
+This repository is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Upstream Attribution & Modification Notice:
+- Base model weights: sand-ai/MAGI-2-preview (revision 2dea51b64db47ee5b4402d36fd90829a0c58913b),
+  licensed under Apache-2.0 per upstream HuggingFace Model Card.
+- Upstream inference code: SandAI-org/MAGI-2-preview (commit f68a0f9b), licensed under Apache-2.0.
+- Modifications / Additions: 8-NFE No-CFG step distillation training modules (LoRA,
+  chunked MoE backward, differentiable Sink SDPA), exact 9-node knots_8_sigmas contract,
+  zero-overhead 224-layer in-place LoRA merge & OffloadUtils backup refresh guard,
+  and evaluation utilities.

@@ -1,0 +1,239 @@
+{
+  "dataset_name": "magi2_v2_stress_12_6buckets",
+  "base_model": "sand-ai/MAGI-2-preview",
+  "base_model_revision": "2dea51b64db47ee5b4402d36fd90829a0c58913b",
+  "code_repo": "SandAI-org/MAGI-2-preview",
+  "code_commit": "f68a0f9b",
+  "resolution": {
+    "width": 448,
+    "height": 256,
+    "seconds": 10,
+    "fps": 25
+  },
+  "sampler": {
+    "type": "euler_no_cfg",
+    "nfe": 8,
+    "cfg": false,
+    "shift": 7,
+    "sigmas": [
+      0.9998570084571838,
+      0.9807354211807251,
+      0.9543717503547668,
+      0.922400951385498,
+      0.87478107213974,
+      0.8107281923294067,
+      0.6997198462486267,
+      0.5109485983848572,
+      0
+    ],
+    "update_rule": "x_next = x_curr + (sigma_next - sigma_curr) * v_pred",
+    "sigmas_source": "Extracted directly from v2_test_00.pt['knots_8_sigmas'] (FlowUniPCMultistepScheduler(100, shift=7.0) snapped nodes used by train_v2 and eval_v2)"
+  },
+  "cases": [
+    {
+      "idx": 0,
+      "id": "v2_test_00",
+      "bucket": "face_hand",
+      "seed": 4000,
+      "prompt": "Close-up portrait of an elderly craftsman's weathered hands carefully carving a small wooden bird with a chisel, warm workshop light, expressive face looking down.",
+      "bf16_ref_metrics": {
+        "latent_mse": 0.8509,
+        "latent_cos": 0.7047,
+        "psnr": 13.039,
+        "ssim": 0.4701,
+        "audio_latent_cos": 0.8346,
+        "audio_stft_cos": 0.8784,
+        "black_frame_ratio": 0,
+        "flash_spike_ratio": 0.0081
+      }
+    },
+    {
+      "idx": 1,
+      "id": "v2_test_01",
+      "bucket": "face_hand",
+      "seed": 4001,
+      "prompt": "A young woman smiling warmly at the camera in a sunlit cafe, lifting a ceramic coffee cup with both hands and taking a sip, shallow depth of field.",
+      "bf16_ref_metrics": {
+        "latent_mse": 0.65378,
+        "latent_cos": 0.7135,
+        "psnr": 13.156,
+        "ssim": 0.6165,
+        "audio_latent_cos": 0.927,
+        "audio_stft_cos": 0.9484,
+        "black_frame_ratio": 0,
+        "flash_spike_ratio": 0
+      }
+    },
+    {
+      "idx": 2,
+      "id": "v2_test_02",
+      "bucket": "text_sign",
+      "seed": 4002,
+      "prompt": "A rainy Tokyo alley at night with glowing neon signs clearly reading 'OPEN 24H' and 'RAMEN', wet asphalt reflecting bright red and blue letters.",
+      "bf16_ref_metrics": {
+        "latent_mse": 0.9432,
+        "latent_cos": 0.7283,
+        "psnr": 12.03,
+        "ssim": 0.3191,
+        "audio_latent_cos": 0.7814,
+        "audio_stft_cos": 0.7619,
+        "black_frame_ratio": 0,
+        "flash_spike_ratio": 0
+      }
+    },
+    {
+      "idx": 3,
+      "id": "v2_test_03",
+      "bucket": "text_sign",
+      "seed": 4003,
+      "prompt": "A wooden street sign at a mountain trailhead clearly reading 'SUMMIT TRAIL', crisp painted letters, pine trees swaying behind in morning sunlight.",
+      "bf16_ref_metrics": {
+        "latent_mse": 0.902,
+        "latent_cos": 0.6841,
+        "psnr": 10.24,
+        "ssim": 0.3385,
+        "audio_latent_cos": 0.3912,
+        "audio_stft_cos": 0,
+        "black_frame_ratio": 0,
+        "flash_spike_ratio": 0
+      }
+    },
+    {
+      "idx": 4,
+      "id": "v2_test_04",
+      "bucket": "fast_motion",
+      "seed": 4004,
+      "prompt": "A golden retriever leaping through mid-air to catch a red frisbee over a green park lawn, water droplets flying, high-speed dynamic action.",
+      "bf16_ref_metrics": {
+        "latent_mse": 0.94844,
+        "latent_cos": 0.7459,
+        "psnr": 10.789,
+        "ssim": 0.4908,
+        "audio_latent_cos": 0.6614,
+        "audio_stft_cos": 0.8173,
+        "black_frame_ratio": 0,
+        "flash_spike_ratio": 0
+      }
+    },
+    {
+      "idx": 5,
+      "id": "v2_test_05",
+      "bucket": "fast_motion",
+      "seed": 4005,
+      "prompt": "A skateboarder performing a high ollie over concrete stairs in an urban skatepark, dramatic sunset backlight, crisp fast motion.",
+      "bf16_ref_metrics": {
+        "latent_mse": 0.9239,
+        "latent_cos": 0.7036,
+        "psnr": 11.989,
+        "ssim": 0.5741,
+        "audio_latent_cos": 0.6075,
+        "audio_stft_cos": 0.7969,
+        "black_frame_ratio": 0,
+        "flash_spike_ratio": 0.0484
+      }
+    },
+    {
+      "idx": 6,
+      "id": "v2_test_06",
+      "bucket": "camera_move",
+      "seed": 4006,
+      "prompt": "Smooth 360-degree orbital camera shot circling a vintage red sports car parked on a coastal cliff road overlooking crashing ocean waves at sunset.",
+      "bf16_ref_metrics": {
+        "latent_mse": 0.81796,
+        "latent_cos": 0.7349,
+        "psnr": 12.92,
+        "ssim": 0.6671,
+        "audio_latent_cos": 0.8036,
+        "audio_stft_cos": 0.9298,
+        "black_frame_ratio": 0,
+        "flash_spike_ratio": 0.0161
+      }
+    },
+    {
+      "idx": 7,
+      "id": "v2_test_07",
+      "bucket": "camera_move",
+      "seed": 4007,
+      "prompt": "Sweeping aerial drone pull-back starting close on a lone hiker standing on a snowy mountain ridge and revealing vast jagged alpine peaks.",
+      "bf16_ref_metrics": {
+        "latent_mse": 0.82092,
+        "latent_cos": 0.7821,
+        "psnr": 11.115,
+        "ssim": 0.5837,
+        "audio_latent_cos": 0.927,
+        "audio_stft_cos": 0.9449,
+        "black_frame_ratio": 0,
+        "flash_spike_ratio": 0.0081
+      }
+    },
+    {
+      "idx": 8,
+      "id": "v2_test_08",
+      "bucket": "audio_rich",
+      "seed": 4008,
+      "prompt": "A street violinist playing an emotional solo melody in a cobblestone European square at dusk, warm golden lamps, pigeons fluttering nearby.",
+      "bf16_ref_metrics": {
+        "latent_mse": 0.73525,
+        "latent_cos": 0.7561,
+        "psnr": 12.815,
+        "ssim": 0.4819,
+        "audio_latent_cos": 0.881,
+        "audio_stft_cos": 0.8715,
+        "black_frame_ratio": 0,
+        "flash_spike_ratio": 0
+      }
+    },
+    {
+      "idx": 9,
+      "id": "v2_test_09",
+      "bucket": "audio_rich",
+      "seed": 4009,
+      "prompt": "Close-up of sizzling bacon and eggs frying in a cast-iron skillet over a gas stove, steam rising, crisp kitchen ambience and crackling sounds.",
+      "bf16_ref_metrics": {
+        "latent_mse": 0.70587,
+        "latent_cos": 0.7591,
+        "psnr": 11.617,
+        "ssim": 0.594,
+        "audio_latent_cos": 0.6457,
+        "audio_stft_cos": 0.8135,
+        "black_frame_ratio": 0,
+        "flash_spike_ratio": 0
+      }
+    },
+    {
+      "idx": 10,
+      "id": "v2_test_10",
+      "bucket": "low_light",
+      "seed": 4010,
+      "prompt": "A solitary candle flickering on an antique oak desk inside a dark Victorian library, warm golden glow illuminating leather-bound books and floating dust.",
+      "bf16_ref_metrics": {
+        "latent_mse": 0.61794,
+        "latent_cos": 0.7897,
+        "psnr": 14.983,
+        "ssim": 0.3603,
+        "audio_latent_cos": 0.5681,
+        "audio_stft_cos": 0.0603,
+        "black_frame_ratio": 0,
+        "flash_spike_ratio": 0
+      }
+    },
+    {
+      "idx": 11,
+      "id": "v2_test_11",
+      "bucket": "low_light",
+      "seed": 4011,
+      "prompt": "Silhouetted jazz saxophonist performing on a dimly lit club stage, single blue spotlight cutting through hazy smoke, moody noir atmosphere.",
+      "bf16_ref_metrics": {
+        "latent_mse": 0.79483,
+        "latent_cos": 0.7954,
+        "psnr": 13.252,
+        "ssim": 0.3313,
+        "audio_latent_cos": 0.6018,
+        "audio_stft_cos": 0.6317,
+        "black_frame_ratio": 0,
+        "flash_spike_ratio": 0
+      }
+    }
+  ],
+  "pack_version": "v2"
+}
