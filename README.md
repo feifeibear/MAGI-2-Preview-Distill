@@ -7,7 +7,7 @@
 
 ## Pretrained Weights (HuggingFace)
 
-- **LoRA Adapter Repository**: [https://huggingface.co/feifeibear/MAGI-2-Preview-Distill-LoRA](https://huggingface.co/feifeibear/MAGI-2-Preview-Distill-LoRA) (`revision`: `ade73b85d77057a6911169579f0d3195ee3e2a8d`)
+- **LoRA Adapter Repository**: [https://huggingface.co/feifeibear/MAGI-2-Preview-Distill-LoRA](https://huggingface.co/feifeibear/MAGI-2-Preview-Distill-LoRA) (`revision`: `e77d6a3b3cc3426ddce2b820b276314430cb5533`)
 - **Artifact**: `lora_v2_8nfe.pt` (`197,150,877` bytes, SHA256 `65e25c351713937f58d981e1a896ff8ebf6126b1f110046c0ffdc03a82d807cd`, Apache-2.0) — LoRA delta/adapter only; merge into `sand-ai/MAGI-2-preview@2dea51b64db47ee5b4402d36fd90829a0c58913b` using `magi2_distill.merge_lora`.
 
 ## Distillation Results: 100-Step CFG Teacher vs Undistilled 8-NFE vs v2 8-NFE Distilled
@@ -75,7 +75,7 @@ Generated from `magi2_distill/eval_matrix.py` (historical smoke matrix; native `
 - **Reference PNG SHA256**: `2339a4f7b0531604418cab5faee3282952adaaf08aa03e01f7cf1a2d51ca51e2`
 - **Source Single-Stream MP4 SHA256**: Teacher `7b33e78d...630e4e` | u8 `b4cba1c9...503ae3` | v2 `675f7edf...9eafa35`
 
-| Synthetic I2V Reference Frame | Side-by-Side (Teacher | Undistilled 8-NFE | v2 8-NFE) |
+| Synthetic I2V Reference Frame | Side-by-Side (Teacher, Undistilled 8-NFE, v2 8-NFE) |
 |---|---|
 | ![I2V Motion Ref](assets/i2v_448x256_10s_motion_ref.png) | ![I2V 448x256 10s Motion](assets/i2v_448x256_10s_motion_compare.jpg) |
 
@@ -85,7 +85,7 @@ Generated from `magi2_distill/eval_matrix.py` (historical smoke matrix; native `
 - **Reference PNG SHA256**: `6b2ce9b040e567cffa81deda478ec8f353eaf4a904b9f2bfee44261298dff9e7`
 - **Source Single-Stream MP4 SHA256**: u8 `ecfd2cc4...ce1e66` | v2 `0da3c924...053007`
 
-| Synthetic I2V Reference Frame | Side-by-Side (Undistilled 8-NFE | v2 8-NFE) |
+| Synthetic I2V Reference Frame | Side-by-Side (Undistilled 8-NFE, v2 8-NFE) |
 |---|---|
 | ![I2V Car Ref](assets/i2v_896x512_5s_car_ref.png) | ![I2V 896x512 5s Car](assets/i2v_896x512_5s_car_compare.jpg) |
 
@@ -94,7 +94,7 @@ Generated from `magi2_distill/eval_matrix.py` (historical smoke matrix; native `
 - **Dark / close-up fine textures**: high-contrast edges can appear slightly softer at 8 NFE.
 - **Single-image I2V face/hand mild regression** (`i2v_448_10s_face`): latent Cos `0.7211 → 0.7113`, global SSIM proxy `0.5240 → 0.5127` (v2 was trained on T2V trajectories only; training background noted without claiming sole root cause).
 - **Residual fast-motion flash frames**: `dur_15s_frisbee` retains `1.09%` and `i2v_448_10s_motion` retains `0.81%` flash frames.
-- **Scope of "effective"**: results demonstrate few-step (8-NFE) quality improvement over undistilled 8-NFE and ~24× Preview denoising speedup on evaluated cases — **not** lossless equivalence to 100-step CFG, full-spec coverage, or end-to-end 15s real-time acceptance.
+- **Scope of "effective"**: evaluated cases and metrics show few-step (8-NFE) improvement over undistilled 8-NFE and ~24× Preview denoising speedup — **not** per-case uniform gains, lossless equivalence to 100-step CFG, full-spec coverage, or end-to-end 15s real-time acceptance.
 
 ## Three-Tier Verification Status
 
