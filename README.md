@@ -2,7 +2,7 @@
 
 **8-NFE No-CFG Step Distillation & Zero-Overhead LoRA In-Place Merge Tooling for `SandAI-org/MAGI-2-preview`**
 
-> **Scope Notice**: This repository contains **distillation-only** training modules, sampling schedule, D2-v4 LoRA in-place merge & guard tooling, and evaluation scripts. Weight quantization (`MAGI-2-Preview-Quant`) and SM120 runtime acceleration (`MAGI-2-Preview-SM120`) are maintained in separate repositories.
+> **Scope Notice**: This repository contains **distillation-only** training modules, sampling schedule, in-place LoRA merge & OffloadUtils backup-refresh tooling, and evaluation scripts. Weight quantization (`MAGI-2-Preview-Quant`) and SM120 runtime acceleration (`MAGI-2-Preview-SM120`) are maintained in separate repositories.
 
 
 ## Pretrained Weights (HuggingFace)
@@ -63,11 +63,11 @@ Generated from `magi2_distill/eval_matrix.py` (historical smoke matrix; native `
 | Component | Current Repo HEAD Status | Historical 4×~72 GiB GPU (Author Report) | Open / Not Yet Accepted |
 |---|---|---|---|
 | `magi2_distill/sigmas.py` & `configs/stress_12_prompts.json` | **CPU-tested** (`unittest`: 6/6 pure-Python contract & internal-import checks) | Exact 9-node `knots_8_sigmas` snapped from 100-step `FlowUniPCMultistepScheduler(shift=7.0)` | — |
-| `magi2_distill/merge_lora.py` (D2-v4) | **Frozen D2-v4 code** (SHA `048ba0ec...4207c`); requires PyTorch for runtime execution | **Engineering Gate PASSED** on 4×~72 GiB GPUs (author report): 224-layer in-place merge, preflight validation, canonical byte fingerprint, real `OffloadUtils.offload()/load()` 3-tuple backup refresh, cross-process sidecar manifest guard (explicit `manifest_path`) | **Numerical repeatability (Gate G2) OPEN**: `k=0` identical-input 1-NFE velocity self-difference ~2.1% amplifies to `0.305–0.357` at step 8; root cause & extra merge rounding not yet isolated |
-| `magi2_distill/distill_modules.py`, `engine_v1.py`, `engine_v2.py` | **Internal imports resolved & AST-verified** (requires upstream `SandAI-org/MAGI-2-preview@f68a0f9b` + PyTorch) | Author 4×~72 GiB GPU v2 run (36 trajectories, Self-Forcing rollout, rank-32 LoRA, 49.25M params): 12/12 held-out stress prompts improved over v1 on proxy metrics (MSE `0.9680→0.8096`, Cos `0.6918→0.7415`, 16 kHz mono STFT Cos `0.6352→0.7046`, flash ratio `1.61%→0.67%`, 0% black frames); 448×256 10s Preview-only denoising ~`8.0 s` (**not** resident→MP4 E2E) | Joint distillation + quantization quality gate (**Q3**), blind human GSB, and 15s E2E real-time gate |
-| `magi2_distill/eval_matrix.py` | **Internal imports resolved & AST-verified** | Historical 10-case smoke (5s/15s, 448×256–896×512, synthetic 0.5s-frame single-image I2V; native `12.5 fps`, `15s=185f/14.80s`, AAC `44.1 kHz`; 3 teacher runs skipped in script via `run_teacher=False` per prior record); generated with legacy `engine_v2` merge (not D2-v4 build) | Real-world uploaded I2V domain, full high-res teacher baselines, known badcases (small text `OPEN 24H`, dark/close-up edge softness, `i2v_448_10s_face` mild regression, residual ~1% flash on fast motion) |
+| `magi2_distill/merge_lora.py` | **Frozen merge helper** (SHA `048ba0ec...4207c`); requires PyTorch for runtime execution | **Lifecycle & offload regression verified** on 4×~72 GiB GPUs (author report): 224-layer in-place merge, preflight validation, canonical byte fingerprint, real `OffloadUtils.offload()/load()` 3-tuple backup refresh, cross-process sidecar manifest guard (explicit `manifest_path`) | **Multi-GPU numerical repeatability open**: `k=0` identical-input 1-NFE velocity self-difference ~2.1% amplifies to `0.305–0.357` at step 8; root cause & extra merge rounding not yet isolated |
+| `magi2_distill/distill_modules.py`, `engine_v1.py`, `engine_v2.py` | **Internal imports resolved & AST-verified** (requires upstream `SandAI-org/MAGI-2-preview@f68a0f9b` + PyTorch) | Author 4×~72 GiB GPU v2 run (36 trajectories, Self-Forcing rollout, rank-32 LoRA, 49.25M params): 12/12 held-out stress prompts improved over v1 on proxy metrics (MSE `0.9680→0.8096`, Cos `0.6918→0.7415`, 16 kHz mono STFT Cos `0.6352→0.7046`, flash ratio `1.61%→0.67%`, 0% black frames); 448×256 10s Preview-only denoising ~`8.0 s` (**not** resident→MP4 E2E) | Joint distillation + quantization evaluation, blind human GSB, and 15s E2E real-time gate |
+| `magi2_distill/eval_matrix.py` | **Internal imports resolved & AST-verified** | Historical 10-case smoke (5s/15s, 448×256–896×512, synthetic 0.5s-frame single-image I2V; native `12.5 fps`, `15s=185f/14.80s`, AAC `44.1 kHz`; 3 teacher runs skipped in script via `run_teacher=False` per prior record); generated with legacy `engine_v2` merge (not the newer merge helper build) | Real-world uploaded I2V domain, full high-res teacher baselines, known badcases (small text `OPEN 24H`, dark/close-up edge softness, `i2v_448_10s_face` mild regression, residual ~1% flash on fast motion) |
 
-## Exact 8-NFE Sampling Schedule & D2-v4 Merge API Usage
+## Exact 8-NFE Sampling Schedule & In-Place LoRA Merge API Usage
 
 ```python
 from magi2_distill import get_8nfe_sigmas
@@ -101,7 +101,7 @@ assert_merged_fingerprint(preview_model, expected_fp=meta["post_fp"])
 # )
 ```
 
-> **API Warning**: Do **not** confuse `magi2_distill.merge_lora` (D2-v4, returns metadata `dict` with `merged_layers`, `pre_fp`, `post_fp`, and refreshes `OffloadUtils` 3-tuple backups) with the legacy `engine_v2.merge_lora_into_base_model` helper (which returned `int`).
+> **API Warning**: Do **not** confuse `magi2_distill.merge_lora` (returns metadata `dict` with `merged_layers`, `pre_fp`, `post_fp`, and refreshes `OffloadUtils` 3-tuple backups) with the legacy `engine_v2.merge_lora_into_base_model` helper (which returned `int`).
 
 ## Metric Caveats & Evaluation Boundaries
 
