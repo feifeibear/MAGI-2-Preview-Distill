@@ -10,6 +10,22 @@
 - **LoRA Adapter Repository**: [https://huggingface.co/feifeibear/MAGI-2-Preview-Distill-LoRA](https://huggingface.co/feifeibear/MAGI-2-Preview-Distill-LoRA) (`revision`: `e77d6a3b3cc3426ddce2b820b276314430cb5533`)
 - **Artifact**: `lora_v2_8nfe.pt` (`197,150,877` bytes, SHA256 `65e25c351713937f58d981e1a896ff8ebf6126b1f110046c0ffdc03a82d807cd`, Apache-2.0) — LoRA delta/adapter only; merge into `sand-ai/MAGI-2-preview@2dea51b64db47ee5b4402d36fd90829a0c58913b` using `magi2_distill.merge_lora`.
 
+## 1080p/10s End-to-End Latency Comparison: Pre-Distillation vs. Post-Distillation (8× RTX PRO 6000 Blackwell)
+
+Unified task: **1080p / 10 s T2V with audio** (`1920×1088`, 249 frames @ 25 fps, AAC 44.1 kHz, fixed public prompt `assets/sample_000.txt`, `seed=42`, Preview `896×512` → Refiner `1920×1088` 5-step CFG) measured on **8× NVIDIA RTX PRO 6000 Blackwell Server Edition (SM120)**. Pre-distillation baselines are from [`MAGI-2-Preview-SM120`](https://github.com/feifeibear/MAGI-2-Preview-SM120) (warm ready-to-MP4 request); post-distillation is measured under the same prompt/seed/resolution with `lora_v2_8nfe.pt` merged in-place (224 layers) + 8-NFE single-branch No-CFG Preview + native 5-step CFG Refiner (warm steady-state run #2; cold run #1 = `240.35 s`).
+
+| Configuration | Preview Steps / NFE | Pre-Preview | Preview Denoise | Refiner (5-step CFG) | VAE Decode (+ Mux) | **End-to-End (Ready → MP4)** | **Speedup vs. Baseline** | **Speedup vs. Fastest Pre-Distill** |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| **Pre-Distill `baseline`** (BF16, CP8/EP8, FA2) | 100 steps CFG (200 NFE) | 104.11 s | 434.34 s | 89.59 s | 523.70 s | **1,158.25 s** | 1.00× | 0.28× |
+| **Pre-Distill `usp-ep4-bf16`** (FA2 + FP8 MoE + U4×R2 + EP4 + Chunked VAE + GPU Qwen) | 100 steps CFG (200 NFE) | 15.57 s | 266.24 s | 85.67 s | 24.60 s | **397.19 s** | 2.92× | 0.83× |
+| **Pre-Distill `balanced`** (Fastest Pre-Distill: Sage2 + FP8 MoE/Dense + U4×R2 + EP4) | 100 steps CFG (200 NFE) | 8.08 s | 206.15 s | 85.70 s | 25.00 s | **329.87 s** | 3.51× | 1.00× |
+| **Post-Distill `8-NFE + SM120`** (Merged `lora_v2_8nfe.pt` + FA2 + FP8 MoE + U8 + EP4 + Chunked VAE + GPU Qwen) | **8 steps No-CFG (8 NFE)** | **5.37 s** | **11.14 s** *(39.0× vs. baseline)* | **84.62 s** *(64.7% of total)* | **24.73 s** *(+ 3.47 s mux)* | **130.87 s** *(incl. 1.54 s switch)* | **8.85×** | **2.52×** *(3.03× vs. `usp-ep4-bf16`)* |
+
+> **Key Takeaways & Scope**:
+> - **Preview is no longer the bottleneck**: 8-NFE distillation reduces 1080p Preview denoising from `434.34 s` (`baseline`) / `266.24 s` (`usp-ep4-bf16`) / `206.15 s` (`balanced`) down to **`11.14 s`** (`39.0×` / `23.9×` / `18.5×` faster).
+> - **End-to-end 1080p/10s drops to `130.87 s`** (`8.85×` faster than `baseline`, `2.52×` faster than pre-distillation `balanced`; peak GPU memory `36.93 GiB` alloc / `55.81 GiB` reserved per rank; output verified via `ffprobe`: `1920×1088`, 249 frames @ 25 fps, AAC 44.1 kHz stereo, `10.00 s`).
+> - **Remaining bottleneck**: The un-distilled 5-step CFG Refiner accounts for **`84.62 s` (64.7%)** and VAE decode + mux for **`28.20 s` (21.5%)**. Further 1080p acceleration requires Refiner step distillation (e.g., 2–3 NFE single-branch), Refiner quantization, and VAE optimization. Human visual/audio blind evaluation on 1080p outputs is still pending.
+
 ## Distillation Results: 100-Step CFG Teacher vs Undistilled 8-NFE vs v2 8-NFE Distilled
 
 > All GPU numbers below are **author experimental results on 4×~72 GiB GPUs (CP=EP=4, BF16 Preview-only denoising time, NOT resident→MP4 E2E)**. Reported SSIM is the script global-luminance SSIM proxy, and STFT uses 16 kHz mono audio (see *Metric Caveats* below).
