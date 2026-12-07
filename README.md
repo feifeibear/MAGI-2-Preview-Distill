@@ -100,7 +100,7 @@ Generated from `magi2_distill/eval_matrix.py` (historical smoke matrix; native `
 
 | Component | Current Repo HEAD Status | Historical 4×~72 GiB GPU (Author Report) | Open / Not Yet Accepted |
 |---|---|---|---|
-| `magi2_distill/sigmas.py` & `configs/stress_12_prompts.json` | **CPU-tested** (`unittest`: 6/6 pure-Python contract & internal-import checks) | Exact 9-node `knots_8_sigmas` snapped from 100-step `FlowUniPCMultistepScheduler(shift=7.0)` | — |
+| `magi2_distill/sigmas.py` & `configs/stress_12_prompts.json` | **CPU-tested** (`unittest`: 7/7 pure-Python contract, internal-import & doc-signature checks) | Exact 9-node `knots_8_sigmas` snapped from 100-step `FlowUniPCMultistepScheduler(shift=7.0)` | — |
 | `magi2_distill/merge_lora.py` | **Frozen merge helper** (SHA `048ba0ec...4207c`); requires PyTorch for runtime execution | **Lifecycle & offload regression verified** on 4×~72 GiB GPUs (author report): 224-layer in-place merge, preflight validation, canonical byte fingerprint, real `OffloadUtils.offload()/load()` 3-tuple backup refresh, cross-process sidecar manifest guard (explicit `manifest_path`) | **Multi-GPU numerical repeatability open**: `k=0` identical-input 1-NFE velocity self-difference ~2.1% amplifies to `0.305–0.357` at step 8; root cause & extra merge rounding not yet isolated |
 | `magi2_distill/distill_modules.py`, `engine_v1.py`, `engine_v2.py` | **Internal imports resolved & AST-verified** (requires upstream `SandAI-org/MAGI-2-preview@f68a0f9b` + PyTorch) | Author 4×~72 GiB GPU v2 run (36 trajectories, Self-Forcing rollout, rank-32 LoRA, 49.25M params): 12/12 held-out stress prompts improved over v1 on proxy metrics (MSE `0.9680→0.8096`, Cos `0.6918→0.7415`, 16 kHz mono STFT Cos `0.6352→0.7046`, flash ratio `1.61%→0.67%`, 0% black frames); 448×256 10s Preview-only denoising ~`8.0 s` (**not** resident→MP4 E2E) | Joint distillation + quantization evaluation, blind human GSB, and 15s E2E real-time gate |
 | `magi2_distill/eval_matrix.py` | **Internal imports resolved & AST-verified** | Historical 10-case smoke (5s/15s, 448×256–896×512, synthetic 0.5s-frame single-image I2V; native `12.5 fps`, `15s=185f/14.80s`, AAC `44.1 kHz`; 3 teacher runs skipped in script via `run_teacher=False` per prior record); generated with legacy `engine_v2` merge (not the newer merge helper build) | Real-world uploaded I2V domain, full high-res teacher baselines, known badcases (small text `OPEN 24H`, dark/close-up edge softness, `i2v_448_10s_face` mild regression, residual ~1% flash on fast motion) |
@@ -147,13 +147,20 @@ assert_merged_fingerprint(preview_model, expected_fp=meta["post_fp"])
 - **Audio STFT & silence**: `compute_video_auto_judge` downmixes to 16 kHz mono for STFT cosine similarity; on extraction failure `load_frames_and_audio` zero-pads audio, which can conflate extraction failure with true silence (production gates must separate decode failure from real silence).
 - **Not perceptual/real-time acceptance**: These proxy metrics do not establish perceptual equivalence, lip-sync quality, or full 15s end-to-end real-time acceptance.
 
+## Experimental CPU Contracts & Evaluation Tooling
+
+In addition to the 8-NFE Preview distillation pipeline and `merge_lora` helper above, this repository includes two self-contained, CPU-verified specification/tooling modules (zero GPU or PyTorch dependency):
+
+- **`magi2_distill.refiner_contract`**: Canonical 120-target specification for the 30-layer MAGI-2 Refiner (`block.layers.{i}.attention.{linear_qkv,linear_proj}.weight` and `block.layers.{i}.mlp.{up_gate_proj,down_proj}.weight`, distinguishing `NativeMoELinear` `[3, out, in]` / flattened `[3*out, in]` on `mm_layers=[0,1,28,29]` from `BaseLinear` on layers `2..27`; `57,008,640` shared-2D residual params vs `72,210,944` native 3D per-modality params at `rank=32`), merge-admission identity comparator (`merge_admission` vs `schema_only`), and callback-level `conditional_only` vs `native_cfg` forward-count contract. **Scope note**: Pure-Python CPU contract specification only; does not yet include trained Refiner LoRA weights, PyTorch `model.forward` hooks, or GPU backward/merge execution.
+- **`magi2_distill.blind_eval_kit`**: Deterministic 24-pair blind evaluation schedule builder (decoupling public playback order from CSPRNG-keyed HMAC-SHA256 Left/Right assignment) and `N=3` pairwise GSB screening aggregator with strict `"OK"|"FAILED"` per-arm health enums, 3-seat `rater_id` roster checks, separated per-arm failure outcomes (`BAD_CAND_ONLY_FAIL`, `NON_EVALUABLE_BOTH_ARMS_FAIL`, `NON_EVALUABLE_REF_ONLY_FAIL`), and non-swallowing vote preservation. **Scope note**: Screening-only tooling; does not represent a completed human evaluation or quality gate.
+
 ## Running Self-Contained Pure-Python CPU Tests
 
 ```bash
 python3 -m unittest discover -s tests -p "test_*.py" -v
 ```
 
-This runs **7 pure-Python contract, internal-import & doc-signature tests** with zero GPU or PyTorch dependency (it does not run training or PyTorch merge numerical tests). Note: `[project.optional-dependencies].runtime` lists minimal core libraries (`torch`, `numpy`, `einops`, `imageio`) and is **not** a standalone full inference environment — full execution also requires upstream `SandAI-org/MAGI-2-preview` requirements.
+This runs **43 pure-Python unit tests** (7 core sigma/merge/doc-signature tests + 22 Refiner canonical-120 & forward-count contract tests + 14 blind-evaluation kit tests) with zero GPU or PyTorch dependency (it does not run training or PyTorch merge numerical tests). Note: `[project.optional-dependencies].runtime` lists minimal core libraries (`torch`, `numpy`, `einops`, `imageio`) and is **not** a standalone full inference environment — full execution also requires upstream `SandAI-org/MAGI-2-preview` requirements.
 
 ## Upstream Dependencies, License & Attribution
 
